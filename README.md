@@ -91,7 +91,12 @@ depug frames: tmp/depug/frames-P8OxUK/frames-3222.jsonl
 depug calls: 15
 ```
 
-One JSONL record per call, each named by a function id.
+One JSONL record per event, each named by a function id: a `call` where
+the function was entered, a `return` where it left. To count how many
+times one function ran, count its `call` records. The
+[bundled skill](skills/depug/SKILL.md) and
+[the evidence schema](docs/evidence-schema.md) give the command, and say
+why counting the lines that hold the id answers a different question.
 
 You usually arrive knowing a line, not an id. `--at` converts one:
 

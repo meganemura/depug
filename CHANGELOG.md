@@ -9,6 +9,10 @@ kinds of record, the `call`, the `return`, and each child call that names
 it as `parent`, so a substring search over the index counts something
 else. Measured on a function that ran 5 times: `grep -c` on the id gave
 15, `grep -c` on `"fid":"<id>"` gave 10, and the documented count gives 5.
+The README no longer says there is one record per call, which was the
+belief the miscount rests on: there is a `call` record and a `return`
+record, and the id is on both.
+
 The record shape is unchanged.
 
 ## 0.2.0 - 2026-10-16
