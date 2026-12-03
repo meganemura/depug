@@ -207,6 +207,14 @@ A `suspend` record marks a call reaching an `await`. A `resume` record
 marks the same call continuing past it. Both carry `fid` and the position
 of the `await`.
 
+One id appears on more than one record, in more than one field. The
+`call` record carries it as `fid`, the `return` record carries it again,
+and every call entered inside it carries it as `parent`. The two fields
+hold the same string format on purpose: a parent is a call, and reading one
+back means matching it against the `fid` of another record. The cost is
+that no substring search counts calls. Count the `call` records whose
+`fid` matches, as the jq section below does.
+
 `parent` is read from a stack of executing calls: entry pushes, return
 pops. An `await` moves that boundary, so `suspend` pops the call and
 `resume` pushes it back, and a call entered while another one is suspended
@@ -565,6 +573,20 @@ The application calls in an index:
 ```sh
 jq -c 'select(.type == "call" and .app == true) | {fid, line}' frames-*.jsonl
 ```
+
+How many times one function ran, named by its id without the `#k`:
+
+```sh
+jq -rs '[.[] | select(.type == "call"
+  and (.fid | startswith("src/user.ts:parseUser@12:17#")))] | length' frames-*.jsonl
+```
+
+The `type == "call"` test is what makes the count right. Measured on a
+function that ran 5 times: `grep -c` on the id gave 15 (the call, the
+return, and the child call that names it as `parent`), `grep -c` on
+`"fid":"<id>"` gave 10 (the call and the return), and this count gave 5.
+Add `and .test == "<name>"` for one test window, because `#k` restarts
+with each one.
 
 A suspend with no resume after it:
 

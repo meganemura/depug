@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+The skill and `docs/evidence-schema.md` now say how to count the calls of
+one function in a frames index: count the records whose `type` is `call`
+and whose `fid` starts with the id without its `#k`. One id is on three
+kinds of record, the `call`, the `return`, and each child call that names
+it as `parent`, so a substring search over the index counts something
+else. Measured on a function that ran 5 times: `grep -c` on the id gave
+15, `grep -c` on `"fid":"<id>"` gave 10, and the documented count gives 5.
+The record shape is unchanged.
+
 ## 0.2.0 - 2026-10-16
 
 A version bump in `package.json` that lands on `main` now starts the

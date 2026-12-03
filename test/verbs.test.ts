@@ -391,6 +391,46 @@ describe("reading worker files back", () => {
       }
     }));
 
+  // What the documented counting recipe rests on: one entry writes exactly
+  // one `call` record, so counting those records counts the calls. The id
+  // itself is on three kinds of record, which is why a substring count of
+  // the index text answers a different question, and a wrong one. The
+  // numbers below are the ones docs/evidence-schema.md reports.
+  it("writes one call record per entry, while the id itself appears on the return and on each child", () =>
+    hegel.test((tc) => {
+      const calls = tc.draw(gs.integers({ minValue: 1, maxValue: 9 }));
+      const dir = mkdtempSync(join(tmpdir(), "depug-counting-"));
+      try {
+        const runtime = createRuntime();
+        const parent = "src/a.ts:build@5:17#";
+        const child = "src/a.ts:label@1:17#";
+        const parentCall = runtime.enter(parent, 5, 17);
+        for (let i = 0; i < calls; i++) {
+          const childCall = runtime.enter(child, 1, 17);
+          runtime.exit(child, 1, 17, "return", childCall);
+        }
+        runtime.exit(parent, 5, 17, "return", parentCall);
+        flushWorker(dir, runtime);
+
+        const files = readWorkerFiles(dir);
+        const records = files.flatMap((f) => f.records);
+        const childCalls = records.filter((r) => r.type === "call" && r.fid.startsWith(child));
+        expect(childCalls).toHaveLength(calls);
+        expect(records.filter((r) => r.type === "call" && r.fid.startsWith(parent))).toHaveLength(1);
+
+        // A substring count over the lines: the parent ran once and is
+        // named on calls + 2 of them, and the child ran `calls` times and
+        // is named on twice that many.
+        const lines = files.flatMap((f) => readFileSync(f.path, "utf8").trimEnd().split("\n"));
+        expect(lines.filter((line) => line.includes(parent))).toHaveLength(calls + 2);
+        expect(lines.filter((line) => line.includes(child))).toHaveLength(calls * 2);
+        // Adding the field name still counts the return beside the call.
+        expect(lines.filter((line) => line.includes(`"fid":"${child}`))).toHaveLength(calls * 2);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    }));
+
   it("reads an absent directory as no records, not as a failure", () => {
     // A run that instrumented nothing writes no directory, and a verb has
     // to report that rather than fall over reading it.

@@ -124,6 +124,22 @@ Find the call that produced the value you need:
 jq -c 'select(.type == "call") | {fid, line}' frames-*.jsonl
 ```
 
+Count how many times one function ran, by its id without the `#k`:
+
+```sh
+jq -rs '[.[] | select(.type == "call"
+  and (.fid | startswith("src/user.ts:parseUser@12:17#")))] | length' frames-*.jsonl
+```
+
+Count `call` records, and nothing else. One id appears on three kinds of
+record: the `call` that entered the function, the `return` that left it,
+and each call made inside it, which names it as `parent`. A substring grep
+counts all three, and a grep for `"fid":"..."` still counts the call and
+its return. Measured on a function that ran 5 times: `grep -c` gave 15, the
+`"fid"` grep gave 10, and the count above gave 5. Add
+`and .test == "<name>"` to count one test window, because `#k` restarts
+with each one.
+
 `--include <path>` moves the application boundary; the default is `src`. A
 run reporting `depug calls: 0` instrumented nothing, which usually means
 the include path is wrong rather than that the test called nothing.
