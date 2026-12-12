@@ -363,3 +363,7 @@ owner.
 ## License
 
 MIT. See `LICENSE`.
+
+---
+
+[Japanese](README.ja.md)
