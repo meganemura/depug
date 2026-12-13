@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+depug now requires Node.js 24 or newer (`engines.node` is `>=24`). Node.js 22 is in maintenance.
+
 The skill and `docs/evidence-schema.md` now say how to count the calls of
 one function in a frames index: count the records whose `type` is `call`
 and whose `fid` starts with the id without its `#k`. One id is on three
