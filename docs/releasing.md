@@ -155,8 +155,7 @@ Run them before the version bump.
    file changed. `dist/` is gitignored, so the new build output is
    expected and is what gets packed. Then it runs `npm publish`, which
    runs `prepublishOnly` and builds again. The package `engines` field
-   stays `>=22.18.0`. Node 24 is the publish job, not a new requirement
-   for people running depug.
+   is `>=24`, the same Node line the publish job uses.
 
 5. After `npm publish` succeeds, the workflow's `release` job creates
    the tag and the GitHub release. It checks out the same commit the
